@@ -1,130 +1,116 @@
-<?php session_start();
+<?php
+session_start();
 error_reporting(0);
 include('includes/dbconnection.php');
-
-if(strlen($_SESSION['userid'])==0)
- { header("Location: logout.php"); }
- else{ 
-
-
-if(isset($_POST['update']))
+error_reporting(0);
+if (strlen($_SESSION['mpmsaid']==0)) {
+  header('location:logout.php');
+  } else{
+if(isset($_POST['submit']))
 {
-$cpassword=$_POST['cpwd'];
-$newpassword=$_POST['newpwd'];
-$uid=$_SESSION['userid'];
-$sql ="SELECT userPassword FROM tbluser WHERE ID =:uid and userPassword=:cpassword";
+$adminid=$_SESSION['mpmsaid'];
+$cpassword=md5($_POST['currentpassword']);
+$newpassword=md5($_POST['newpassword']);
+$sql ="SELECT ID FROM tbladmin WHERE ID=:adminid and Password=:cpassword";
 $query= $dbh -> prepare($sql);
-$query-> bindParam(':uid', $uid, PDO::PARAM_STR);
+$query-> bindParam(':adminid', $adminid, PDO::PARAM_STR);
 $query-> bindParam(':cpassword', $cpassword, PDO::PARAM_STR);
 $query-> execute();
 $results = $query -> fetchAll(PDO::FETCH_OBJ);
+
 if($query -> rowCount() > 0)
 {
-$con="update tbluser set userPassword=:newpassword where ID =:uid";
+$con="update tbladmin set Password=:newpassword where ID=:adminid";
 $chngpwd1 = $dbh->prepare($con);
-$chngpwd1-> bindParam(':uid', $uid, PDO::PARAM_STR);
+$chngpwd1-> bindParam(':adminid', $adminid, PDO::PARAM_STR);
 $chngpwd1-> bindParam(':newpassword', $newpassword, PDO::PARAM_STR);
 $chngpwd1->execute();
-$msg="รหัสผ่านของคุณได้ถูกเปลี่ยนแปลงสำเร็จแล้ว";
+
+echo '<script>alert("Your password successully changed")</script>';
+echo "<script>window.location.href ='change-password.php'</script>";
+} else {
+echo '<script>alert("Your current password is wrong")</script>';
+
 }
-else {
-$error="รหัสผ่านปัจจุบันของคุณไม่ถูกต้อง";	
 }
-}
-?>
+  ?>
 <!DOCTYPE html>
 <html>
+
 <head>
-<title>ระบบจองรถบรรทุกขนส่งสินค้า  :: บัญชีของฉัน</title>
+    
+    <title>ระบบจองรถบรรทุกขนส่งสินค้า | เปลี่ยนรหัสผ่าน</title>
+    <link href="assets/plugins/bootstrap/bootstrap.css" rel="stylesheet" />
+    <link href="assets/font-awesome/css/font-awesome.css" rel="stylesheet" />
+    <link href="assets/plugins/pace/pace-theme-big-counter.css" rel="stylesheet" />
+   <link href="assets/css/style.css" rel="stylesheet" />
+      <link href="assets/css/main-style.css" rel="stylesheet" />
 
-
-<script type="application/x-javascript"> addEventListener("load", function() { setTimeout(hideURLbar, 0); }, false);
-		function hideURLbar(){ window.scrollTo(0,1); } </script>
-
-<link href="css/bootstrap.css" rel="stylesheet" type="text/css" media="all" />
-<link href="css/style.css" rel="stylesheet" type="text/css" media="all" />
-
-<script type="text/javascript" src="js/jquery-2.1.4.min.js"></script>
-
-<link href='//fonts.googleapis.com/css?family=Lato:400,100,100italic,300,300italic,400italic,700,700italic,900,900italic' rel='stylesheet' type='text/css'>
-<link href='//fonts.googleapis.com/css?family=Open+Sans:400,300,300italic,400italic,600,600italic,700,700italic,800,800italic' rel='stylesheet' type='text/css'>
-</head>
-<script>
-function checkemailAvailability() {
-$("#loaderIcon").show();
-jQuery.ajax({
-url: "check_availability.php",
-data:'emailid='+$("#emailid").val(),
-type: "POST",
-success:function(data){
-$("#email-availability-status").html(data);
-$("#loaderIcon").hide();
-},
-error:function (){}
-});
+<script type="text/javascript">
+function checkpass()
+{
+if(document.changepassword.newpassword.value!=document.changepassword.confirmpassword.value)
+{
+alert('New Password and Confirm Password field does not match');
+document.changepassword.confirmpassword.focus();
+return false;
 }
+return true;
+}   
+
 </script>
-	
+
+</head>
+
 <body>
+  
+    <div id="wrapper">
+    
+      <?php include_once('includes/header.php');?>
+      
 
-	<?php include_once('includes/header.php');?>
+       
+        <?php include_once('includes/sidebar.php');?>
+          <div id="page-wrapper">
+            <div class="row">
+                 
+                <div class="col-lg-12">
+                    <h1 class="page-header">เปลี่ยนรหัสผ่าน</h1>
+                </div>
+               
+            </div>
+            <div class="row">
+                <div class="col-lg-12">
+                    
+                    <div class="panel panel-default">
+                       
+                        <div class="panel-body">
+                            <div class="row">
+                                <div class="col-lg-12">
+                                    <form name="changepassword" method="post" onsubmit="return checkpass();" action=""> 
+                  
+  <div class="form-group"> <label for="exampleInputEmail1">รหัสผ่านปัจจุบัน</label> <input type="password" name="currentpassword" id="currentpassword" class="form-control" required="true"> </div>
+  <div class="form-group"> <label for="exampleInputEmail1">รหัสผ่านใหม่</label> <input type="password" name="newpassword"  class="form-control" required="true"> </div>
+  <div class="form-group"> <label for="exampleInputEmail1">ยืนยันรหัสผ่าน</label><input type="password" name="confirmpassword" id="confirmpassword" value=""  class="form-control" required="true"> </div>
+   
+     <p style="padding-left: 5px"><button type="submit" class="btn btn-primary" name="submit" id="submit">เปลี่ยน</button></p> </form>
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-
-	<div class="services-breadcrumb">
-		<div class="container">
-			<ul>
-				<li><a href="index.php">หน้าแรก</a><i>|</i></li>
-				<li>บัญชีของฉัน</li>
-			</ul>
-		</div>
-	</div>
-
-	<div class="mail">
-		<div class="container">
-
-<?php include_once('includes/my-account.php');?>
-
-
-			
-
-<div class="col-md-12">
-<hr style="border-top: 1px solid red;">
-</div>
-			<div class="col-md-12 wthree_contact_left">
-				<h4>เปลี่ยนรหัสผ่าน </h4>
-			       	  <?php if($error){?><div class="errorWrap"><strong>เกิดข้อผิดพลาด!</strong> : <?php echo htmlentities($error); ?> </div><?php } 
-				else if($msg){?><div class="succWrap"><strong>สำเร็จ</strong> : <?php echo htmlentities($msg); ?> </div><?php }?>
-				<form action="#" method="post">
-					<div class="col-md-12 wthree_contact_left_grid">
-						<strong>รหัสผ่านปัจจุบัน </strong>
-						<input type="password" name="cpwd" id="cpwd"   required="true"></div>
-
-						<div class="col-md-12 wthree_contact_left_grid" style="padding-top: 20px">
-						<strong>รหัสผ่านใหม่</strong>
-						<input type="password" name="newpwd" id="newpwd"  required="true">
-					</div>
-			
-
-							
-		
-					<div class="col-md-12 wthree_contact_left_grid" style="padding-top: 20px">
-					<input type="submit" value="ยืนยัน" name="update" id="Update">
-				
-				</div>
-
-
-
-
-				</form>
-			</div>
-			<div class="clearfix"> </div>
-		</div>
-	</div>
-
-	<?php include_once('includes/footer.php');?>
-
-	<script src="js/bootstrap.js"></script>
+    </div>
+    <script src="assets/plugins/jquery-1.10.2.js"></script>
+    <script src="assets/plugins/bootstrap/bootstrap.min.js"></script>
+    <script src="assets/plugins/metisMenu/jquery.metisMenu.js"></script>
+    <script src="assets/plugins/pace/pace.js"></script>
+    <script src="assets/scripts/siminta.js"></script>
 
 </body>
+
 </html>
-<?php } ?>
+<?php }  ?>

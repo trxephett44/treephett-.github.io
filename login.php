@@ -1,99 +1,83 @@
-<?php session_start();
+<?php
+session_start();
 error_reporting(0);
 include('includes/dbconnection.php');
-  if(isset($_POST['login']))
+
+if(isset($_POST['login'])) 
   {
- 
- $email=$_POST['email'];
- $loginpwd=$_POST['loginpwd'];
-    
-    $sql ="SELECT ID,Email FROM tbluser WHERE (Email=:email) and (userPassword=:loginpwd)";
-    $query= $dbh -> prepare($sql);
-    $query-> bindParam(':email', $email, PDO::PARAM_STR);
-    $query-> bindParam(':loginpwd', $loginpwd, PDO::PARAM_STR);
+    $username=$_POST['username'];
+    $password=md5($_POST['password']);
+    $sql ="SELECT ID FROM tbladmin WHERE UserName=:username and Password=:password";
+    $query=$dbh->prepare($sql);
+    $query-> bindParam(':username', $username, PDO::PARAM_STR);
+$query-> bindParam(':password', $password, PDO::PARAM_STR);
     $query-> execute();
     $results=$query->fetchAll(PDO::FETCH_OBJ);
-  if($query->rowCount() > 0)
-  {
-  foreach($results as $row){
-$_SESSION['userid']=$row->ID;
-$_SESSION['useremail']=$row->Email;
-  }
-    
-    echo "<script type='text/javascript'> document.location = 'my-account.php'; </script>";
-  } else{
-    echo "<script>alert('ข้อมูลไม่ถูกต้อง');</script>";
-  }
+    if($query->rowCount() > 0)
+{
+foreach ($results as $result) {
+$_SESSION['mpmsaid']=$result->ID;
 }
-?>
+$_SESSION['login']=$_POST['username'];
+echo "<script type='text/javascript'> document.location ='dashboard.php'; </script>";
+} else{
+echo "<script>alert('Invalid Details');</script>";
+}
+}
 
+?>
 <!DOCTYPE html>
 <html>
+
 <head>
-<title>ระบบจองรถบรรทุกขนส่งสินค้า  :: เข้าสู่ระบบ</title>
+ 
+    <title>ระบบจองรถบรรทุกขนส่งสินค้า | หน้าล็อกอิน</title>
+    <link href="assets/plugins/bootstrap/bootstrap.css" rel="stylesheet" />
+    <link href="assets/font-awesome/css/font-awesome.css" rel="stylesheet" />
+    <link href="assets/plugins/pace/pace-theme-big-counter.css" rel="stylesheet" />
+   <link href="assets/css/style.css" rel="stylesheet" />
+      <link href="assets/css/main-style.css" rel="stylesheet" />
 
-
-<script type="application/x-javascript"> addEventListener("load", function() { setTimeout(hideURLbar, 0); }, false);
-		function hideURLbar(){ window.scrollTo(0,1); } </script>
-
-<link href="css/bootstrap.css" rel="stylesheet" type="text/css" media="all" />
-<link href="css/style.css" rel="stylesheet" type="text/css" media="all" />
-
-<script type="text/javascript" src="js/jquery-2.1.4.min.js"></script>
-
-<link href='//fonts.googleapis.com/css?family=Lato:400,100,100italic,300,300italic,400italic,700,700italic,900,900italic' rel='stylesheet' type='text/css'>
-<link href='//fonts.googleapis.com/css?family=Open+Sans:400,300,300italic,400italic,600,600italic,700,700italic,800,800italic' rel='stylesheet' type='text/css'>
 </head>
 
-	
-<body>
-
-	<?php include_once('includes/header.php');?>
-
-
-	<div class="services-breadcrumb">
-		<div class="container">
-			<ul>
-				<li><a href="index.php">หน้าแรก</a><i>|</i></li>
-				<li>เข้าสู่ระบบ</li>
-			</ul>
-		</div>
-	</div>
-
-	<div class="mail">
-		<div class="container">
-			
-			<div class="col-md-12 wthree_contact_left">
-				<h4>เข้าสู่ระบบ</h4>
-				<form action="#" method="post">
-
-				<div class="col-md-12 wthree_contact_left_grid" style="padding-top: 20px">
-    <strong>Email:</strong>
-    <input type="email" name="email" id="emailid" placeholder="Email" required="true" 
-           oninvalid="this.setCustomValidity('กรุณาใส่อีเมลให้ถูกต้อง โดยมีเครื่องหมาย @ ในอีเมล')" 
-           oninput="this.setCustomValidity('')">
-</div>
-		
-						<div class="col-md-12 wthree_contact_left_grid" style="padding-top: 20px">
-						<strong>รหัสผ่าน</strong>
-						<input type="password" name="loginpwd" placeholder="รหัสผ่าน"  required="true">
-					</div>
-			
-					<div class="col-md-12 wthree_contact_left_grid" style="padding-top: 20px;">
-    <input type="submit" value="เข้าสู่ระบบ" name="login" id="submit" style="margin-left: 0px;">
+<body class="body-Login-back" style="background-image: url('images/banner.jpg'); background-size: cover; background-position: center;">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 col-md-offset-4 text-center logo-margin">
+                <strong style="color: white; font-size: 100px;">LPT</strong>
+            </div>
+            <div class="col-md-4 col-md-offset-4">
+                <div class="login-panel panel panel-default">
+                    <div class="panel-heading" style="text-align: center;"> 
+                        <h3 class="panel-title">กรุณาเข้าสู่ระบบ</h3>
+                    </div>
+                    <div class="panel-body">
+                        <form role="form" method="post" name="login">
+                            <fieldset>
+                                <div class="form-group">
+                                    <input class="form-control" placeholder="ชื่อผู้ใช้" name="username" required="true" type="text">
+                                </div>
+                                <div class="form-group">
+                                    <input class="form-control" placeholder="รหัสผ่าน" name="password" type="password" required="true">
+                                </div>
+                                <div class="checkbox">
+    <label style="display: block; text-align: center; padding-right: 15px;">
+        <a href="../index.php">กลับหน้าแรก</a>
+    </label>
 </div>
 
-					<!--<div class="col-md-12 wthree_contact_left_grid" style="padding-top: 20px"> คุณยังไม่มีบัญชีผู้ใช้ใช่หรือไม่ <a href="register.php">คลิกที่นี่ </a>
-					</div>-->
-				</form>
-			</div>
-			<div class="clearfix"> </div>
-		</div>
-	</div>
 
-	<?php include_once('includes/footer.php');?>
+                                <input type="submit" value="เข้าสู่ระบบ" class="btn btn-lg btn-success btn-block" name="login">
+                            </fieldset>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-	<script src="js/bootstrap.js"></script>
-
+    <script src="assets/plugins/jquery-1.10.2.js"></script>
+    <script src="assets/plugins/bootstrap/bootstrap.min.js"></script>
+    <script src="assets/plugins/metisMenu/jquery.metisMenu.js"></script>
 </body>
 </html>
